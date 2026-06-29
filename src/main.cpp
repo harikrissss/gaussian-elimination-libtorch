@@ -38,11 +38,26 @@ bool check_result(const vector<vector<float>> &B, const vector<float> &V) {
 }
 
 int main() {
-  //e.g., A1 represents the equation: 10y1 + 31y2 -34y3 = 18
-  vector<float> A1 = {10, 31, -34, 18};
-  vector<float> A2 = {3, -1, 4, 15};
-  vector<float> A3 = {91, 7, -25, 28};
-  vector<vector<float>> S = {A1, A2, A3};
+  // e.g., a text file where each line contains comma-separated coefficients for one equation
+  // 10,31,-34,18  represents the equation: 10y1 + 31y2 - 34y3 = 18
+  ifstream input("path/to/input/txt");
+  if (!input.is_open()) {
+    cout << "Could not open the file!" << endl;
+    return 1;
+  }
+  vector<vector<float>> S;
+  string line;
+  while(getline(input, line)) {
+    vector<float> row;
+    stringstream ss(line);
+    string valueStr;
+    while(getline(ss, valueStr, ',')) {
+      row.push_back(stof(valueStr));
+    }
+    S.push_back(row);
+  }
+  input.close();
+
   auto U = gauss_elim(S);
   auto passed = check_result(S, U);
   cout << boolalpha;
