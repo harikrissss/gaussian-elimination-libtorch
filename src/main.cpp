@@ -1,0 +1,40 @@
+#include <bits/stdc++.h>
+#include <cmath>
+using namespace std;
+
+vector<float> gauss_elim(vector<vector<float>> B)
+{
+  float D = 0;
+  vector<float> V = {0, 0, 0};
+  for(int g=0; g<B.size(); g++) {
+    for(int i = g+1; i<B.size(); i++) {
+      D = B[i][g];
+      for(int j=g; j<=B.size(); j++) {
+	      B[i][j] = (B[g][j]*D)/B[g][g] - B[i][j];
+      }
+    }
+  }
+  V[0]= B[B.size()-1][B.size()]/B[B.size()-1][B.size()-1];
+  for(int k=1; k<B.size(); k++) {
+    for(int p=1; p<=k; p++) {
+      V[k] = V[k]+(B[B.size()-1-k][B.size()-p])*V[p-1];
+    }
+    V[k] = (B[B.size()-1-k][B.size()]-V[k])/B[B.size()-1-k][B.size()-1-k];
+  }
+  return V;
+}
+
+bool check_result(const vector<vector<float>> &B, const vector<float> &V) {
+//TODO
+}
+
+int main() {
+  //e.g., A1 represents the equation: 10y1 + 31y2 -34y3 = 18
+  vector<float> A1 = {10, 31, -34, 18};
+  vector<float> A2 = {3, -1, 4, 15};
+  vector<float> A3 = {91, 7, -25, 28};
+  vector<vector<float>> S = {A1, A2, A3};
+  auto U = gauss_elim(S);
+  auto passed = check_result(S, U);
+  cout << "Passed : " << passed << endl;
+}
