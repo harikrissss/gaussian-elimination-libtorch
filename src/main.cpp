@@ -25,7 +25,16 @@ vector<float> gauss_elim(vector<vector<float>> B)
 }
 
 bool check_result(const vector<vector<float>> &B, const vector<float> &V) {
-//TODO
+  for(int i=0; i<B.size(); i++) {
+    float sum = 0;
+    for(int j=0; j<V.size(); j++) {
+      sum += B[i][j]*V[V.size()-j-1];
+    }
+    if(round(sum) != round(B[i][B.size()])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 int main() {
@@ -36,5 +45,6 @@ int main() {
   vector<vector<float>> S = {A1, A2, A3};
   auto U = gauss_elim(S);
   auto passed = check_result(S, U);
+  cout << boolalpha;
   cout << "Passed : " << passed << endl;
 }
