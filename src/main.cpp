@@ -1,36 +1,37 @@
 #include <bits/stdc++.h>
 #include <cmath>
+#include <torch/torch.h>
 using namespace std;
 
-vector<float> gauss_elim(vector<vector<float>> B)
+torch::Tensor gauss_elim(const torch::Tensor& B)
 {
   float D = 0;
-  vector<float> V = {0, 0, 0};
-  for(int g=0; g<B.size(); g++) {
-    for(int i = g+1; i<B.size(); i++) {
-      D = B[i][g];
-      for(int j=g; j<=B.size(); j++) {
-	      B[i][j] = (B[g][j]*D)/B[g][g] - B[i][j];
+  torch::Tensor V = torch::zeros({B.size(0)});
+  for(int g=0; g<B.size(0); g++) {
+    for(int i = g+1; i<B.size(0); i++) {
+      D = B[i][g].item<float>();
+      for(int j=g; j<=B.size(0); j++) {
+	      B[i][j] = (B[g][j].item<float>() * D) / B[g][g].item<float>() - B[i][j].item<float>();
       }
     }
   }
-  V[0]= B[B.size()-1][B.size()]/B[B.size()-1][B.size()-1];
-  for(int k=1; k<B.size(); k++) {
+  V[0] = B[B.size(0)-1][B.size(0)].item<float>() / B[B.size(0)-1][B.size(0)-1].item<float>();
+  for(int k=1; k<B.size(0); k++) {
     for(int p=1; p<=k; p++) {
-      V[k] = V[k]+(B[B.size()-1-k][B.size()-p])*V[p-1];
+      V[k] = V[k].item<float>() + (B[B.size(0)-1-k][B.size(0)-p].item<float>()) * V[p-1].item<float>();
     }
-    V[k] = (B[B.size()-1-k][B.size()]-V[k])/B[B.size()-1-k][B.size()-1-k];
+    V[k] = (B[B.size(0)-1-k][B.size(0)].item<float>() - V[k].item<float>()) / B[B.size(0)-1-k][B.size(0)-1-k].item<float>();
   }
   return V;
 }
 
-bool check_result(const vector<vector<float>> &B, const vector<float> &V) {
-  for(int i=0; i<B.size(); i++) {
+bool check_result(const torch::Tensor& B, const torch::Tensor& V) {
+  for(int i=0; i<B.size(0); i++) {
     float sum = 0;
-    for(int j=0; j<V.size(); j++) {
-      sum += B[i][j]*V[V.size()-j-1];
+    for(int j=0; j<V.size(0); j++) {
+      sum += B[i][j].item<float>() * V[V.size(0)-j-1].item<float>();
     }
-    if(round(sum) != round(B[i][B.size()])) {
+    if(round(sum) != round(B[i][B.size(0)].item<float>())) {
       return false;
     }
   }
@@ -45,16 +46,42 @@ int main() {
     cout << "Could not open the file!" << endl;
     return 1;
   }
-  vector<vector<float>> S;
+
+  string textLine;
+  int rows = 0;
+  int cols = 0;
+  while(getline(input, textLine)) {
+    if(textLine.empty()) {
+      continue;
+    }
+    rows++;
+    if(rows == 1) {
+        stringstream ss(textLine);
+        string valueStr;
+        while(getline(ss, valueStr, ',')) {
+            cols++;
+        }
+    }
+  }
+
+  input.clear();
+  input.seekg(0);
+
+  torch::Tensor S = torch::empty({rows, cols});
   string line;
-  while(getline(input, line)) {
-    vector<float> row;
+  int i = 0;
+  while(getline(input, line) && i<S.size(0)) {
+    if(line.empty()) {
+      continue;
+    }
     stringstream ss(line);
     string valueStr;
-    while(getline(ss, valueStr, ',')) {
-      row.push_back(stof(valueStr));
+    int j = 0;
+    while(getline(ss, valueStr, ',') && j<S.size(1)) {
+      S.index_put_({i, j}, stof(valueStr));
+      j++;
     }
-    S.push_back(row);
+    i++;
   }
   input.close();
 
